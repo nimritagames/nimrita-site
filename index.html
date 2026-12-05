@@ -4,158 +4,225 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Nimrita Games</title>
-  <meta name="description" content="A one-person studio making small 2D games for Android." />
-  <meta name="theme-color" content="#FEEFDC" />
+  <meta name="description" content="A one-person game studio. Walk into the haveli: every door opens onto a world. First game: Soul Hunter." />
+  <meta name="theme-color" content="#120f16" />
+  <link rel="canonical" href="https://nimritagames.com/" />
   <link rel="icon" type="image/svg+xml" href="/brand/mark.svg">
   <link rel="apple-touch-icon" href="/brand/mark-180.png">
   <meta property="og:title" content="Nimrita Games" />
-  <meta property="og:description" content="A one-person studio making small 2D games for Android." />
+  <meta property="og:description" content="A one-person game studio. Walk into the haveli: every door opens onto a world." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nimritagames.com/" />
   <meta property="og:image" content="https://nimritagames.com/brand/logo.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/design-system.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#120f16; --chalk:#efe6d6; --chalk-2:#b9ad9c; --flame:#ffb347; --om:#ff6b4a; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--ink); color: var(--chalk); font-family: "Kalam", cursive; }
+    body { overflow: hidden; overscroll-behavior: none; }
+    #scene { touch-action: none; }   /* a swipe on the scene walks, it does not scroll the page */
+    #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    .hud { position: fixed; z-index: 5; pointer-events: none; }
+    .hint { left: 50%; bottom: 1.5rem; translate: -50% 0; background: rgba(18,15,22,.75); border: 1.5px dashed var(--chalk-2);
+      padding: .5rem 1rem; border-radius: 6px; font-size: 1.05rem; text-align: center; transition: opacity .5s; }
+    .hint b { color: var(--flame); }
+    .tools { top: 1rem; right: 1rem; display: flex; gap: .5rem; pointer-events: auto; }
+    .tools button { background: rgba(18,15,22,.8); color: var(--chalk); border: 1.5px solid var(--chalk-2); border-radius: 6px;
+      font: 700 1rem "Kalam", cursive; padding: .35rem .7rem; cursor: pointer; }
+    .tools button:hover { border-color: var(--flame); color: var(--flame); }
+    .brand { top: 1rem; left: 1rem; font-weight: 700; font-size: 1.25rem; letter-spacing: .02em; }
+    .brand span { color: var(--om); }
+    a { color: var(--flame); }
+    :focus-visible { outline: 2px dashed var(--flame); outline-offset: 3px; }
+    .loading { position: fixed; inset: 0; z-index: 21; display: grid; place-content: center; justify-items: center; gap: 1rem; font-size: 1.3rem; color: var(--chalk-2); transition: opacity .5s; }
+    .loading.gone { opacity: 0; pointer-events: none; }
+    .wick { width: 6px; height: 34px; background: linear-gradient(#3a2a20, #8a6a4a); border-radius: 3px; position: relative; }
+    .wick i { position: absolute; left: 50%; bottom: 100%; width: 18px; height: 30px; translate: -50% 4px; border-radius: 50% 50% 45% 45%;
+      background: radial-gradient(circle at 50% 70%, #fff6d8 0 20%, #ffb347 45%, rgba(255,80,20,0) 72%); opacity: 0; transform: scale(.2); transition: opacity .6s, transform .9s cubic-bezier(.2,1.6,.4,1); filter: blur(.4px); }
+    .loading:not(.lit) .wick i { opacity: calc(var(--p, 0) * .7); transform: scale(calc(.2 + var(--p, 0) * .5)); }
+    .loading.lit .wick i { opacity: 1; transform: scale(1); animation: flick 0.18s infinite alternate; }
+    .loadbar { width: 9rem; height: 2px; background: rgba(185,173,156,.25); border-radius: 2px; overflow: hidden; }
+    .loadbar i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--flame); transition: width .3s; }
+    .loading.lit .loadbar { opacity: 0; transition: opacity .4s; }
+    @keyframes flick { to { transform: scale(1.06, .95) rotate(2deg); } }
+    #burn { position: fixed; inset: 0; z-index: 20; width: 100%; height: 100%; pointer-events: none; }
+    .world-hud { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+    .world-hud[hidden] { display: none; }
+    .world-hud .back { pointer-events: auto; position: absolute; top: 3.6rem; left: 1rem; background: rgba(18,15,22,.8); color: var(--chalk); border: 1.5px solid var(--chalk-2);
+      border-radius: 6px; font: 700 1.05rem "Kalam", cursive; padding: .35rem .8rem; cursor: pointer; }
+    .world-hud .back:hover { border-color: var(--flame); color: var(--flame); }
+    .world-card { pointer-events: auto; position: absolute; left: clamp(1rem, 5vw, 4rem); bottom: clamp(1rem, 8vh, 5rem); max-width: 30rem;
+      background: rgba(18,15,22,.78); border: 2px solid var(--chalk-2); border-radius: 10px; padding: 1.25rem 1.5rem; box-shadow: 6px 6px 0 rgba(0,0,0,.45); }
+    .world-card h2 { margin: 0 0 .4rem; font-size: 2.4rem; line-height: 1; }
+    .world-card p { color: var(--chalk-2); font-size: 1.12rem; line-height: 1.45; margin: .4rem 0; }
+    .world-card .eyebrow { color: var(--flame); margin: 0 0 .25rem; }
+    .world-card .row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
+    .world-card .btn { display: inline-block; background: var(--om); color: #170c08; text-decoration: none; font: 700 1.1rem "Kalam", cursive; padding: .5rem 1rem; border-radius: 6px; border: 2px solid var(--om); }
+    .world-card .ghost { background: transparent; color: var(--chalk); border-color: var(--chalk-2); }
+    .world-card .fine { font-size: .95rem; }
+    body.in-world .hint { opacity: 0; }
+    .world-card button.btn { cursor: pointer; }
+    /* the Soul Hunter mini-game, over everything */
+    .reap { position: fixed; inset: 0; z-index: 30; }
+    .reap[hidden] { display: none; }
+    .reap canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+    .reap-hud { position: absolute; top: 1rem; left: 50%; translate: -50% 0; display: flex; gap: 1.5rem; font: 700 1.5rem "Kalam", cursive; pointer-events: none; }
+    .reap-hud #reap-souls, .reap-hud #reap-hearts { color: #ff5a3c; }
+    .reap-tip { position: absolute; bottom: 1.5rem; left: 50%; translate: -50% 0; margin: 0; background: rgba(18,15,22,.75); border: 1.5px dashed var(--chalk-2); padding: .4rem .9rem; border-radius: 6px; pointer-events: none; }
+    .reap-tip[hidden], .reap-end[hidden] { display: none; }
+    .reap-end { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: min(92vw, 30rem); text-align: center;
+      background: rgba(18,15,22,.92); border: 2px solid var(--chalk-2); border-radius: 10px; padding: 1.4rem 1.6rem; box-shadow: 6px 6px 0 rgba(0,0,0,.45); }
+    .reap-end h2 { margin: 0 0 .4rem; font-size: 2rem; line-height: 1.1; }
+    .reap-end p { color: var(--chalk-2); margin: .3rem 0 1rem; }
+    .reap-end .row { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+    .reap-end .btn { display: inline-block; background: var(--om); color: #170c08; text-decoration: none; font: 700 1.05rem "Kalam", cursive; padding: .5rem 1rem; border-radius: 6px; border: 2px solid var(--om); cursor: pointer; }
+    .reap-end .ghost { background: transparent; color: var(--chalk); border-color: var(--chalk-2); }
+    .tools button[hidden] { display: none; }
+    /* the map: a slate hung on a rope; it drops, swings and settles, and is jerked back up to close */
+    .slate { position: fixed; z-index: 15; top: 0; left: 50%; width: min(92vw, 25rem, calc((100vh - 7rem) * .7)); translate: -50% 0;
+      transform-origin: 50% -3rem; transform: translateY(-120%); visibility: hidden; }
+    .slate.open { visibility: visible; animation: slate-drop 1.15s cubic-bezier(.2,.8,.3,1) both; }
+    .slate.lifting { visibility: visible; animation: slate-lift .45s cubic-bezier(.6,0,.8,.4) both; }
+    @keyframes slate-drop {
+      0% { transform: translateY(-120%) rotate(-5deg); }
+      38% { transform: translateY(3.4rem) rotate(4deg); }
+      55% { transform: translateY(2.7rem) rotate(-2.6deg); }
+      72% { transform: translateY(3.05rem) rotate(1.4deg); }
+      86% { transform: translateY(2.95rem) rotate(-.6deg); }
+      100% { transform: translateY(3rem) rotate(0); }
+    }
+    @keyframes slate-lift { from { transform: translateY(3rem) rotate(0); } to { transform: translateY(-120%) rotate(3deg); visibility: hidden; } }
+    .slate .rope { position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; pointer-events: none; }
+    .slate .board { background: #17131c; border: 10px solid #4a2f1c; border-radius: 6px; box-shadow: inset 0 0 0 2px #6b4628, inset 0 0 40px rgba(0,0,0,.6), 0 18px 40px rgba(0,0,0,.6); padding: .6rem .8rem .8rem; }
+    .slate header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px dashed var(--chalk-2); padding-bottom: .3rem; margin-bottom: .4rem; font-weight: 700; letter-spacing: .12em; }
+    .slate .map-close { background: none; border: 0; color: var(--chalk); font: 700 1.5rem/1 "Kalam", cursive; cursor: pointer; padding: 0 .2rem; }
+    .slate .map-close:hover { color: var(--flame); }
+    .map-art { position: relative; aspect-ratio: 3 / 4; }
+    .map-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .map-paint { transition: clip-path .55s cubic-bezier(.3,.7,.3,1); pointer-events: none; }
+    .map-zone { position: absolute; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 8px; }
+    .map-zone:focus-visible { outline: 2px dashed var(--flame); }
+    .map-pin { position: absolute; width: 16px; height: 26px; translate: -50% -80%; pointer-events: none; transition: left .45s cubic-bezier(.3,.7,.3,1.2), top .45s cubic-bezier(.3,.7,.3,1.2); }
+    .map-pin::before { content: ""; position: absolute; inset: 0; border-radius: 50% 50% 45% 45%; background: radial-gradient(circle at 50% 70%, #fff6d8 0 20%, #ffb347 45%, rgba(255,80,20,0) 72%); filter: blur(.4px); animation: flick .18s infinite alternate; }
+    .map-pin::after { content: ""; position: absolute; left: 50%; top: 80%; width: 22px; height: 22px; translate: -50% -50%; border: 1.5px dashed var(--flame); border-radius: 50%; opacity: .7; }
+    /* the plain page: shown when there is no WebGL (or no JavaScript), or on request when the haveli is slow */
+    .plain-page { display: none; max-width: 38rem; margin: 0 auto; padding: 3rem 1.25rem; line-height: 1.5; }
+    .plain-page h1 span { color: var(--om); }
+    .plain-page h2 { margin: 2rem 0 .3rem; color: var(--flame); }
+    .plain-page .fine { margin-top: 2.5rem; color: var(--chalk-2); }
+    html.plain body { overflow: auto; }
+    html.plain .plain-page { display: block; }
+    html.plain #loading, html.plain #scene, html.plain #burn, html.plain .hud { display: none !important; }
+    .slow-link { display: none; left: 50%; bottom: 5rem; translate: -50% 0; pointer-events: auto; font-size: 1rem; }
+    html.slow .slow-link { display: block; }
+    @media (prefers-reduced-motion: reduce) { .slate.open { animation: none; transform: translateY(3rem); } .slate.lifting { animation: none; visibility: hidden; } .map-paint, .map-pin { transition: none; } }
+  </style>
+  <script type="importmap">{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "roughjs": "https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.esm.js"
+  } }</script>
+  <script>
+    // No WebGL, no haveli: show the plain page instead. If the haveli is slow to arrive, offer the plain page.
+    (() => {
+      const c = document.createElement("canvas");
+      if (!(c.getContext("webgl2") || c.getContext("webgl"))) document.documentElement.classList.add("plain");
+      const SLOW_MS = 15000;
+      setTimeout(() => { if (!document.getElementById("loading")?.classList.contains("gone")) document.documentElement.classList.add("slow"); }, SLOW_MS);
+    })();
+  </script>
+  <script type="module" src="/haveli/haveli.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <nav class="nav" aria-label="Main">
-    <div class="shell nav-inner">
-      <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true"></span>Nimrita Games
-      </a>
-      <div class="nav-links">
-        <a href="#games">Games</a>
-        <a href="#tools">Tools</a>
-        <a href="#contact">Contact</a>
-      </div>
-    </div>
-  </nav>
-
-  <header class="hero" id="top">
-    <div class="shell">
-      <div class="hero-inner">
-        <span class="eyebrow">Nimrita Games</span>
-        <h1>Small games, shipped one after another.</h1>
-        <p>A one-person studio making small 2D games for Android.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#games">What I&rsquo;m building</a>
-          <a class="btn" href="#tools">Tools &amp; writing</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="main">
-
-    <section class="section" id="games" aria-labelledby="games-title">
-      <div class="shell">
-        <div class="section-head">
-          <span class="eyebrow">Games</span>
-          <h2 id="games-title">On the Play Store</h2>
-          <p>Every game I release goes here, newest first.</p>
-        </div>
-
-        <!-- Nothing released yet, so this shows the empty state.
-
-             TO ADD A GAME: delete the .empty panel below, then add a
-             .game-grid with one .game article per game, newest first.
-             Nothing else on the site needs touching.
-
-             <div class="game-grid">
-               <article class="panel game">
-                 <img class="game-art" src="/brand/GAME-art.png" alt="GAME key art">
-                 <div class="game-body">
-                   <h3>Game name</h3>
-                   <p>One plain line. Describe it, don't sell it.</p>
-                   <a class="btn" href="PLAY_STORE_URL">Get it on Play</a>
-                 </div>
-               </article>
-             </div>
-        -->
-        <div class="game-grid">
-          <article class="panel game">
-            <img class="game-art" src="/brand/soul-hunter-card.jpg" alt="Soul Hunter key art">
-            <div class="game-body">
-              <span class="tag tag-gold">Early test open</span>
-              <h3>Soul Hunter</h3>
-              <p>A horde-survival action game: survive the undead, reap their souls and evolve your weapons.</p>
-              <a class="btn btn-primary" href="/soulhunter/">Play the early test</a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="tools" aria-labelledby="tools-title">
-      <div class="shell">
-        <div class="section-head">
-          <span class="eyebrow">Tools &amp; writing</span>
-          <h2 id="tools-title">Things you can actually use</h2>
-          <p>Built while making games. Free, and yours to take.</p>
-        </div>
-
-        <div class="tool-grid">
-          <article class="panel tool">
-            <h3>FlowUI</h3>
-            <p>
-              A Unity package for referencing UI elements by path instead of
-              wiring them by hand. Scans the hierarchy, groups elements into
-              categories, and keeps the references type-safe.
-            </p>
-            <div class="tool-cmd">Unity &rarr; Package Manager &rarr; Add from Git URL</div>
-            <div class="tool-meta">
-              <a class="btn" href="/flowui/">Open</a>
-              <span class="eyebrow">Unity package &middot; documented</span>
-            </div>
-          </article>
-
-          <article class="panel tool">
-            <h3>Build an Infinite Runner in Unity</h3>
-            <p>
-              A full written guide to building a 3-lane runner from scratch &mdash;
-              chunk streaming, object pooling, origin shifting, save system, and
-              the architecture that holds it together.
-            </p>
-            <div class="tool-meta">
-              <a class="btn" href="/infinite-runner/">Open</a>
-              <span class="eyebrow">25 chapters &middot; free to read</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="contact" aria-labelledby="contact-title">
-      <div class="shell">
-        <div class="section-head">
-          <span class="eyebrow">Contact</span>
-          <h2 id="contact-title">Get in touch</h2>
-        </div>
-        <div class="panel contact-card">
-          <p>
-            Bug in one of the games, or something you want to ask? Email is the
-            fastest way to reach me &mdash; it comes straight to me, not a
-            support queue.
-          </p>
-          <a class="btn btn-primary" href="mailto:kamshu@nimritagames.com">kamshu@nimritagames.com</a>
-        </div>
-      </div>
-    </section>
-
+  <noscript><style>#loading, #scene, #burn, .hud { display: none !important; } .plain-page { display: block !important; }</style></noscript>
+  <main class="plain-page" id="plain">
+    <h1><span>ॐ</span> Nimrita Games</h1>
+    <p>A one-person game studio.</p>
+    <h2>Soul Hunter</h2>
+    <p>Kael made a pact with the Death God: reap a hundred thousand souls, and his daughter lives again. A survivors-like for Android.</p>
+    <p><a href="/soulhunter/">About the game</a> · <a href="/soulhunter/#test">Play the early test</a></p>
+    <h2>Tools for Unity</h2>
+    <p><a href="/flowui/">FlowUI</a> · <a href="/infinite-runner/">Infinite Runner guide</a></p>
+    <h2>Say hello</h2>
+    <p><a href="mailto:kamshu@nimritagames.com">kamshu@nimritagames.com</a></p>
+    <p class="fine"><a href="/privacy/">Privacy</a> · <a href="/support/">Support</a></p>
   </main>
+  <a class="hud slow-link" href="#plain" onclick="document.documentElement.classList.add('plain')">Taking long? Open the simple page</a>
+  <div class="loading" id="loading"><div class="wick"><i></i></div><p id="loading-text">lighting the diya…</p><div class="loadbar" aria-hidden="true"><i></i></div></div>
+  <canvas id="burn" aria-hidden="true"></canvas>
+  <canvas id="scene" aria-hidden="true"></canvas>
 
-  <footer class="footer">
-    <div class="shell footer-inner">
-      <small>&copy; 2026 Nimrita Games</small>
-      <div class="footer-links">
-        <a href="/privacy/">Privacy</a>
-        <a href="/support/">Support</a>
-        <a href="mailto:kamshu@nimritagames.com">Email</a>
-      </div>
+  <div class="hud brand"><span>ॐ</span> Nimrita Games</div>
+  <div class="hud tools"><button id="map-btn" type="button" aria-expanded="false" aria-controls="map" hidden>map</button><button id="sound" type="button" aria-pressed="false">♪ off</button></div>
+  <div class="slate" id="map" role="dialog" aria-label="Map of the haveli" inert>
+    <svg class="rope" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 100 L50 0 L92 100" fill="none" stroke="#b9ad9c" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
+    <div class="board">
+      <header><span>MAP</span><button class="map-close" type="button" aria-label="Close the map">&times;</button></header>
+      <div class="map-art"><div class="map-pin" aria-hidden="true"></div></div>
     </div>
-  </footer>
+  </div>
+  <div class="hud hint" id="hint">Click the door to step inside</div>
+  <script>if (matchMedia("(hover: none)").matches) document.getElementById("hint").textContent = "Tap the door to step inside";</script>
+
+  <section class="world-hud" id="hud-soulhunter" hidden>
+    <button class="back" type="button" data-back>&larr; back to the haveli</button>
+    <div class="world-card">
+      <p class="eyebrow">Behind the red door</p>
+      <h2>Soul Hunter</h2>
+      <p>Kael made a pact with the Death God: reap a hundred thousand souls, and his daughter lives again. Here, only the souls burn red.</p>
+      <div class="row"><button class="btn" type="button" id="reap-start">Reap for 20 seconds</button><a class="btn ghost" href="/soulhunter/#test">Play the early test</a><a class="btn ghost" href="/soulhunter/">About the game</a></div>
+    </div>
+  </section>
+  <section class="world-hud" id="hud-letterbox" hidden>
+    <button class="back" type="button" data-back>&larr; back to the haveli</button>
+    <div class="world-card">
+      <p class="eyebrow">The ghat at night</p>
+      <h2>Send a letter</h2>
+      <p>Put your words in the paper boat. Bugs, ideas, or just hello: they float straight to me.</p>
+      <div class="row"><a class="btn" href="mailto:kamshu@nimritagames.com">kamshu@nimritagames.com</a></div>
+      <p class="fine"><a href="/privacy/">Privacy</a> · <a href="/support/">Support</a> · or tap the paper boat</p>
+    </div>
+  </section>
+  <section class="world-hud" id="hud-workshop" hidden>
+    <button class="back" type="button" data-back>&larr; back to the haveli</button>
+    <div class="world-card">
+      <p class="eyebrow">Islands in the night sky</p>
+      <h2>The Workshop</h2>
+      <p>Tools written while making games, free for anyone using Unity. Touch a glowing one to open it.</p>
+      <div class="row"><a class="btn" href="/flowui/">FlowUI</a><a class="btn ghost" href="/infinite-runner/">Infinite Runner guide</a></div>
+    </div>
+  </section>
+  <section class="world-hud" id="hud-studio" hidden>
+    <button class="back" type="button" data-back>&larr; back to the haveli</button>
+    <div class="world-card">
+      <p class="eyebrow">On the roof, after midnight</p>
+      <h2>The Studio</h2>
+      <p>Nimrita Games is one person making games for Android, one at a time, and finishing them. One desk, one diya, a lot of late nights.</p>
+      <p class="fine">Tap the laptop to read the log. The fire kite looks ready to fly.</p>
+    </div>
+  </section>
+  <section class="world-hud" id="hud-locked" hidden>
+    <button class="back" type="button" data-back>&larr; back to the haveli</button>
+    <div class="world-card">
+      <p class="eyebrow">Behind the last door</p>
+      <h2>The next game</h2>
+      <p>Something is being built in here. No peeking yet.</p>
+      <p class="fine" id="lock-line" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="reap" id="reap" aria-label="Reap for 20 seconds" hidden>
+    <canvas id="reap-canvas"></canvas>
+    <div class="reap-hud"><span id="reap-time">20</span><span id="reap-souls">0 souls</span><span id="reap-hearts" aria-label="hearts"></span></div>
+    <p class="reap-tip" id="reap-tip"></p>
+    <div class="reap-end" id="reap-end" hidden>
+      <h2 id="reap-title"></h2><p id="reap-line"></p>
+      <div class="row"><a class="btn" href="/soulhunter/#test">Play the early test</a><button class="btn ghost" type="button" id="reap-again">Again</button><button class="btn ghost" type="button" id="reap-close">Back to the graveyard</button></div>
+    </div>
+  </section>
+
+  <audio id="music" src="/brand/audio/pact.mp3" loop preload="none"></audio>
 </body>
 </html>
