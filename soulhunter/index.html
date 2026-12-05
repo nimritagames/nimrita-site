@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soul Hunter | Nimrita Games</title>
 <meta name="description" content="Soul Hunter is a horde-survival action game for Android. Survive the undead horde, reap their souls and evolve your weapons. Join the early test on Google Play.">
+<meta name="theme-color" content="#120f16">
 <link rel="canonical" href="https://nimritagames.com/soulhunter/">
 <link rel="icon" href="assets/soul-hunter-icon.png" type="image/png">
 <meta property="og:title" content="Soul Hunter: join the early test">
@@ -12,72 +13,110 @@
 <meta property="og:image" content="https://nimritagames.com/soulhunter/assets/soul-hunter-banner.jpg">
 <meta property="og:url" content="https://nimritagames.com/soulhunter/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/pact.css">
+<link rel="stylesheet" href="/haveli/reap.css">
+<script type="importmap">{ "imports": { "roughjs": "https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.esm.js" } }</script>
+<script type="module" src="assets/pact.js"></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to the game</a>
-<div class="wrap page-wide">
-  <header>
-    <a class="brand" href="./">
-      <img src="assets/soul-hunter-icon.png" alt="" width="56" height="56">
-      <span><span class="brand-name">Soul Hunter</span><span class="brand-studio">by Nimrita Games</span></span>
-    </a>
-  </header>
 
-  <main id="content">
-    <img class="hero-art" src="assets/soul-hunter-banner.jpg" alt="Soul Hunter: a hunter surrounded by the undead horde" width="1024" height="500">
+<header class="bar">
+  <a class="home" href="/"><span aria-hidden="true">ॐ</span> Nimrita Games</a>
+  <a class="bar-cta" href="#test">Early test</a>
+</header>
 
-    <span class="status">Early test open on Google Play &middot; Android</span>
-    <p class="tagline">Survive the undead horde, reap their souls and evolve your weapons.</p>
-    <p class="lead">Kael made a pact with the Death God: harvest 100,000 souls from the underworld, and his dead daughter lives again. You move; your weapons fight on their own. Hundreds of the dead pour in from every side.</p>
-    <div class="cta-row">
-      <a class="button button-primary" href="#test">Play the early test</a>
-      <a class="button" href="#game">About the game</a>
+<main id="content">
+  <!-- the hero: the graveyard plays itself behind the title -->
+  <section class="hero" aria-labelledby="title">
+    <canvas class="field" id="field" aria-hidden="true"></canvas>
+    <div class="hero-text">
+      <p class="status"><i aria-hidden="true"></i> Early test open on Google Play &middot; Android</p>
+      <h1 id="title"><img src="assets/soul-hunter-icon.png" alt="" width="72" height="72"> Soul Hunter</h1>
+      <p class="tagline">Survive the undead horde, reap their souls and evolve your weapons.</p>
+      <p class="tally" aria-live="off"><span>souls reaped</span> <b id="tally">0</b> <span>/ 100,000</span></p>
+      <div class="cta-row">
+        <a class="btn" href="#test">Play the early test</a>
+        <button class="btn ghost" type="button" id="reap-start">Reap for 20 seconds</button>
+      </div>
+    </div>
+    <a class="down" href="#pact" aria-label="Read on">&#8595;</a>
+  </section>
+
+  <!-- the pact, signed in fire -->
+  <section class="pact reveal" id="pact" aria-labelledby="pact-title">
+    <div class="scroll">
+      <h2 id="pact-title">The pact</h2>
+      <p class="terms">Kael made a pact with the Death God: harvest <b>100,000 souls</b> from the underworld, and his dead daughter lives again.</p>
+      <p>You move; your weapons fight on their own. Hundreds of the dead pour in from every side.</p>
+      <div class="signed">
+        <div class="sign"><span class="hand">Kael</span><small>the hunter</small></div>
+        <div class="seal" aria-hidden="true">100k</div>
+        <div class="sign"><span class="hand death">&#10013;</span><small>the Death God</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- the game: only what you look at takes colour -->
+  <section class="game" id="game" aria-labelledby="game-title">
+    <h2 id="game-title" class="reveal">The game</h2>
+    <div class="shots">
+      <figure class="shot reveal"><img src="assets/shots/graveyard.jpg" alt="The Cursed Graveyard: the hunter in a ring of the dead" width="1200" height="600" loading="lazy"><figcaption>the Cursed Graveyard</figcaption></figure>
+      <figure class="shot reveal"><img src="assets/shots/swamp.jpg" alt="A swamp level full of enemies" width="1200" height="600" loading="lazy"><figcaption>a swamp full of the dead</figcaption></figure>
+      <figure class="shot reveal"><img src="assets/shots/treasure.jpg" alt="Opening a treasure chest" width="1200" height="600" loading="lazy"><figcaption>a chest, and what's in it</figcaption></figure>
+      <figure class="shot reveal"><img src="assets/shots/soul-core.jpg" alt="The Soul Core, the last level" width="1200" height="600" loading="lazy"><figcaption>the Soul Core, the last level</figcaption></figure>
     </div>
 
-    <section id="test" aria-labelledby="test-title">
-      <h2 id="test-title">Play it before launch</h2>
-      <p>Soul Hunter is in a closed test on Google Play. Anyone can join: it takes two taps and a minute.</p>
-      <ol class="steps">
-        <li class="step">
-          <h3>1. Join the testers group</h3>
-          <p>Open the group with the Google account you use on your Android phone, then tap <strong>Join group</strong>.</p>
-          <a class="button button-primary" href="https://groups.google.com/g/soulhunter-testers">Join the testers group</a>
-        </li>
-        <li class="step">
-          <h3>2. Become a tester and install</h3>
-          <p>With the same Google account, tap <strong>Become a tester</strong>, then install Soul Hunter from Google Play.</p>
-          <div class="cta-row">
-            <a class="button button-primary" href="https://play.google.com/apps/testing/com.nimritagames.soulhunter">Become a tester</a>
-            <a class="button" href="https://play.google.com/store/apps/details?id=com.nimritagames.soulhunter">Install from Google Play</a>
-          </div>
-        </li>
-      </ol>
-      <p class="fineprint">One favour: please keep the game installed for 14 days and play a run now and then. Google asks for that before a new game can launch for everyone. Found a bug or have an idea? Write to <a href="mailto:nimritagames@gmail.com">nimritagames@gmail.com</a>.</p>
-    </section>
+    <ul class="numbers">
+      <li class="reveal"><b data-count="10">10</b><h3>Ten levels</h3><p>From the Cursed Graveyard to the Soul Core. Each level lasts 30 minutes and ends with its guardian.</p></li>
+      <li class="reveal"><b data-count="40" data-plus>40+</b><h3>Build your hunter</h3><p>Over 40 weapons and items to find, level and combine. Evolve weapons, or unite two into one.</p></li>
+      <li class="reveal"><b data-count="13">13</b><h3>Thirteen hunters</h3><p>Each with their own stats, starting weapon and bonus. Free them, meet their conditions, buy them with gold.</p></li>
+      <li class="reveal"><b data-count="24">24</b><h3>Keep growing</h3><p>24 PowerUps, 22 Arcana cards, and modes for when you want more: Hurry, Hyper, Inverse, Endless and more.</p></li>
+      <li class="reveal"><b>&#8734;</b><h3>Play anywhere</h3><p>Fully offline. Landscape or portrait, a floating touch stick, and controller support.</p></li>
+    </ul>
+  </section>
 
-    <section id="game" aria-labelledby="game-title">
-      <h2 id="game-title">The game</h2>
-      <div class="shots">
-        <img src="assets/shots/graveyard.jpg" alt="The Cursed Graveyard: the hunter in a ring of the dead" width="1200" height="600" loading="lazy">
-        <img src="assets/shots/soul-core.jpg" alt="The Soul Core, the last level" width="1200" height="600" loading="lazy">
-        <img src="assets/shots/swamp.jpg" alt="A swamp level full of enemies" width="1200" height="600" loading="lazy">
-        <img src="assets/shots/treasure.jpg" alt="Opening a treasure chest" width="1200" height="600" loading="lazy">
-      </div>
-      <div class="features">
-        <div class="feature"><h3>Ten levels</h3><p>From the Cursed Graveyard to the Soul Core. Each level lasts 30 minutes and ends with its guardian.</p></div>
-        <div class="feature"><h3>Build your hunter</h3><p>Over 40 weapons and items to find, level and combine. Evolve weapons, or unite two into one.</p></div>
-        <div class="feature"><h3>Thirteen hunters</h3><p>Each with their own stats, starting weapon and bonus. Free them, meet their conditions, buy them with gold.</p></div>
-        <div class="feature"><h3>Keep growing</h3><p>24 PowerUps, 22 Arcana cards, and modes for when you want more: Hurry, Hyper, Inverse, Endless and more.</p></div>
-        <div class="feature"><h3>Play anywhere</h3><p>Fully offline. Landscape or portrait, a floating touch stick, and controller support.</p></div>
-      </div>
-    </section>
-  </main>
+  <!-- the early test: two steps, as tickets -->
+  <section class="test" id="test" aria-labelledby="test-title">
+    <h2 id="test-title" class="reveal">Play it before launch</h2>
+    <p class="intro reveal">Soul Hunter is in a closed test on Google Play. Anyone can join: it takes two taps and a minute.</p>
+    <ol class="tickets">
+      <li class="ticket reveal">
+        <span class="num" aria-hidden="true">1</span>
+        <h3>Join the testers group</h3>
+        <p>Open the group with the Google account you use on your Android phone, then tap <strong>Join group</strong>.</p>
+        <a class="btn" href="https://groups.google.com/g/soulhunter-testers">Join the testers group</a>
+      </li>
+      <li class="ticket reveal">
+        <span class="num" aria-hidden="true">2</span>
+        <h3>Become a tester and install</h3>
+        <p>With the same Google account, tap <strong>Become a tester</strong>, then install Soul Hunter from Google Play.</p>
+        <div class="cta-row">
+          <a class="btn" href="https://play.google.com/apps/testing/com.nimritagames.soulhunter">Become a tester</a>
+          <a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.nimritagames.soulhunter">Install from Google Play</a>
+        </div>
+      </li>
+    </ol>
+    <p class="fineprint reveal">One favour: please keep the game installed for 14 days and play a run now and then. Google asks for that before a new game can launch for everyone. Found a bug or have an idea? Write to <a href="mailto:nimritagames@gmail.com">nimritagames@gmail.com</a>.</p>
+  </section>
+</main>
 
-  <footer>
-    <p>Soul Hunter is for players aged 18 and over.</p>
-    <p><a href="privacy-policy/">Privacy Policy</a> &middot; <a href="terms-and-condition/">Terms and Conditions</a> &middot; <a href="/">Nimrita Games</a></p>
-  </footer>
-</div>
+<footer>
+  <p>Soul Hunter is for players aged 18 and over.</p>
+  <p><a href="privacy-policy/">Privacy Policy</a> &middot; <a href="terms-and-condition/">Terms and Conditions</a> &middot; <a href="/">Nimrita Games</a></p>
+</footer>
+
+<section class="reap" id="reap" aria-label="Reap for 20 seconds" hidden>
+  <canvas id="reap-canvas"></canvas>
+  <div class="reap-hud"><span id="reap-time">20</span><span id="reap-souls">0 souls</span><span id="reap-hearts" aria-label="hearts"></span></div>
+  <p class="reap-tip" id="reap-tip"></p>
+  <div class="reap-end" id="reap-end" hidden>
+    <h2 id="reap-title"></h2><p id="reap-line"></p>
+    <div class="row"><a class="btn" href="#test" id="reap-to-test">Play the early test</a><button class="btn ghost" type="button" id="reap-again">Again</button><button class="btn ghost" type="button" id="reap-close">Back to the page</button></div>
+  </div>
+</section>
 </body>
 </html>
