@@ -130,7 +130,13 @@
       const c = document.createElement("canvas");
       if (!(c.getContext("webgl2") || c.getContext("webgl"))) document.documentElement.classList.add("plain");
       const SLOW_MS = 15000;
-      setTimeout(() => { if (!document.getElementById("loading")?.classList.contains("gone")) document.documentElement.classList.add("slow"); }, SLOW_MS);
+      const loaded = () => document.getElementById("loading")?.classList.contains("gone");
+      const CHECK_MS = 500;
+      setTimeout(() => {
+        if (loaded()) return;
+        document.documentElement.classList.add("slow");   // offer the plain page, and take the offer back once the haveli is up
+        const check = setInterval(() => { if (loaded()) { document.documentElement.classList.remove("slow"); clearInterval(check); } }, CHECK_MS);
+      }, SLOW_MS);
     })();
   </script>
   <script type="module" src="/haveli/haveli.js"></script>
