@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Armoured Soldier: animations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/* The haveli's language for the metroidvania pages (nimritagames.com): chalk on a blackboard, and only what
+   matters burns. Same palette and type as the site's Soul Hunter page (soulhunter/assets/pact.css).
+   One source: make_preview.py and publish_characters.py paste this into their pages at TOKENS. */
+:root {
+  --board: #120f16; --board-2: #1a1520; --board-3: #221b2a;
+  --chalk: #efe6d6; --chalk-2: #b9ad9c; --chalk-3: rgba(239,230,214,.35); --chalk-4: rgba(239,230,214,.14);
+  --flame: #ffb347; --om: #ff6b4a; --soul: #ff3a24; --on-fire: #170c08;
+  --font: "Kalam", cursive;
+  --pin-shadow: 6px 6px 0 rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+
+/* IDEA: the haveli's blackboard (same language as the site's Soul Hunter page). Every card is a sketch pinned
+   to the board with tape, grey until you look at it; the hero figures and anything you choose burn in colour.
+   Every card keeps a chalk floor line, so grounding reads at a glance. */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--board);color:var(--chalk);font:400 17px/1.5 var(--font);overflow-x:clip}
+a{color:var(--flame)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px dashed var(--flame);outline-offset:3px}
+
+/* ---------- top bar: back to the site and to every character ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem max(4vw,20px) 0;position:relative;z-index:2}
+.top a{color:var(--chalk);text-decoration:none;font-weight:700}
+.top .home span{color:var(--om)}
+.top .all{border:1.5px dashed var(--chalk-2);border-radius:6px;padding:.2rem .7rem;background:rgba(18,15,22,.7)}
+.top .all:hover{color:var(--flame);border-color:var(--flame)}
+.top .links{display:flex;gap:.6rem}
+/* the effect library's page has no character standing on the stage */
+.kind-effects .pose{display:none}
+.kind-effects .who{grid-column:1/-1;max-width:none}
+.kind-effects .stage-floor{height:28px}
+
+/* ---------- hero: the character stands on a chalk floor ---------- */
+.stage{position:relative;padding:12px max(4vw,20px) 0;overflow:hidden;
+  background:radial-gradient(55% 65% at 50% 95%,rgba(255,107,74,.10),transparent 70%)}
+.stage-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:clamp(12px,4vw,56px)}
+.who{grid-column:2;text-align:center;padding-bottom:58px;max-width:40vw}   /* a long name wraps instead of squeezing the figures */
+.who h1{font:700 clamp(54px,9vw,120px)/.95 var(--font);margin:0;color:var(--chalk);text-shadow:0 0 30px rgba(255,58,36,.28)}
+.who h1::after{content:"";display:block;width:7rem;height:3px;margin:.5rem auto 0;background:var(--chalk-3);border-radius:3px;transform:rotate(-1.5deg)}
+.who p{color:var(--chalk-2);margin:12px auto 0;max-width:32ch}
+.stat{display:flex;gap:22px;justify-content:center;margin-top:14px}
+.stat b{display:block;font:700 34px/1 var(--font);color:var(--flame);text-shadow:0 0 16px rgba(255,179,71,.35)}
+.stat span{font-size:14px;color:var(--chalk-2)}
+.pose{position:relative;display:flex;justify-content:center;align-items:flex-end;height:min(340px,42vw)}
+.pose img,.pose canvas{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom;display:block;position:relative;z-index:1;filter:drop-shadow(0 14px 0 rgba(0,0,0,.35))}
+.pose.front{grid-column:1;justify-self:stretch;justify-content:flex-end}.pose.side{grid-column:3;justify-self:stretch;justify-content:flex-start}
+/* the figure fills its column and the art shrinks to fit it, so a wide pose (a raised blade) is never cut off */
+.pose figcaption{position:absolute;bottom:-30px;width:100%;text-align:center;font-size:14px;color:var(--chalk-2)}
+#heroSide{transform:scaleX(-1)}
+.stage-floor{height:46px;margin:0 -10vw;border-top:2px dashed var(--chalk-3)}
+
+/* ---------- toolbar + nav (sticky) ---------- */
+header.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--board) 94%,transparent);border-bottom:1.5px dashed var(--chalk-3)}
+.bar-row{max-width:1400px;margin:0 auto;padding:10px max(4vw,20px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{position:relative;flex:1 1 220px;max-width:340px}
+.search input{width:100%;background:var(--board-2);border:1.5px dashed var(--chalk-2);border-radius:8px;padding:7px 12px 7px 36px;min-height:42px}
+.search input::placeholder{color:var(--chalk-2)}
+.search svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:17px;height:17px;stroke:var(--chalk-2)}
+.ctl{display:flex;align-items:center;gap:6px;background:var(--board-2);border:1.5px dashed var(--chalk-2);border-radius:8px;padding:0 11px;min-height:42px;color:var(--chalk);font-size:15px;cursor:pointer}
+.ctl select{background:transparent;border:0;padding:6px 2px;cursor:pointer}.ctl select option{background:var(--board-2)}
+.ctl input{accent-color:var(--om);width:16px;height:16px;margin:0}
+button.ctl[aria-pressed="true"]{background:var(--om);border:1.5px solid var(--om);color:var(--on-fire);font-weight:700}
+.ctl:hover{border-color:var(--flame);color:var(--flame)}
+.count{margin-left:auto;font-size:15px;color:var(--chalk-2);white-space:nowrap}
+.count b{color:var(--flame);font-weight:700}
+nav.sections{max-width:1400px;margin:0 auto;padding:0 max(4vw,20px) 10px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--chalk-3) transparent}
+nav.sections::-webkit-scrollbar{height:6px}nav.sections::-webkit-scrollbar-thumb{background:var(--chalk-3);border-radius:3px}nav.sections::-webkit-scrollbar-track{background:transparent}
+nav.sections .part{flex:none;font-weight:700;font-size:16px;color:var(--om);padding:7px 4px 0 10px}
+nav.sections .part:first-child{padding-left:0}
+nav.sections a{flex:none;color:var(--chalk);text-decoration:none;font-size:15px;padding:3px 12px;border-radius:999px;border:1.5px dashed var(--chalk-3);background:var(--board-2);white-space:nowrap}
+nav.sections a span{color:var(--flame);margin-left:6px;font-weight:700}
+nav.sections a:hover{border-color:var(--chalk-2)}
+nav.sections a.on{border:1.5px solid var(--flame);color:var(--flame)}
+
+/* ---------- sections ---------- */
+main{max-width:1400px;margin:0 auto;padding:6px max(4vw,20px) 64px}
+.part-head{display:flex;align-items:baseline;gap:14px;margin:44px 0 6px;flex-wrap:wrap}
+.part-head h2{font:700 40px/1 var(--font);margin:0}
+.part-head p{margin:0;color:var(--chalk-2);font-size:15px}
+details.sec{border-top:1.5px dashed var(--chalk-4);margin-top:6px}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 0 16px;font-weight:700;font-size:19px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .chev{width:18px;height:18px;stroke:var(--chalk-2);transition:rotate .18s}
+details.sec[open]>summary .chev{rotate:90deg}
+details.sec>summary .n{font-weight:700;font-size:15px;color:var(--flame)}
+details.sec>summary:hover{color:var(--flame)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:26px 20px;padding:8px 4px 20px}
+
+/* ---------- cards: sketches taped to the board, grey until you look ---------- */
+.card{position:relative;background:var(--board-2);border:2px solid var(--chalk-2);border-radius:4px;padding:9px 9px 8px;cursor:pointer;text-align:left;
+  box-shadow:var(--pin-shadow);transition:transform .2s,border-color .2s}
+.card:nth-child(odd){transform:rotate(-.8deg)}.card:nth-child(even){transform:rotate(.7deg)}
+.card::before{content:"";position:absolute;top:-11px;left:50%;width:4.2rem;height:1.2rem;translate:-50% 0;rotate:-3deg;background:rgba(239,230,214,.16);border:1px solid var(--chalk-3);z-index:2}
+.card:hover,.card:focus-visible{transform:rotate(0) translateY(-2px);border-color:var(--flame)}
+.card .view{position:relative;border-radius:2px;background:var(--board-3);overflow:hidden}
+.card .view::after{content:"";position:absolute;left:8%;right:8%;bottom:9%;border-top:1.5px dashed var(--chalk-3)}
+.card.vfx .view::after{display:none}
+.card canvas{width:100%;height:auto;display:block;position:relative;z-index:1;filter:grayscale(1) brightness(.85);transition:filter .6s}
+.card:hover canvas,.card:focus-visible canvas{filter:none}
+.card .name{font-size:16px;font-weight:700;margin-top:7px;overflow-wrap:anywhere}
+.card .meta{font-size:14px;color:var(--chalk-2);margin-top:1px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.card .meta .ft{flex:1 1 100%}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:0 7px;border-radius:4px;border:1.5px dashed var(--chalk-3);color:var(--chalk-2)}
+.tag.fx{border-color:var(--flame);color:var(--flame)}
+.tag.loop{border-style:solid}
+.card.soon{cursor:default;opacity:.55}.card.soon .view{display:grid;place-items:center;aspect-ratio:1/1;color:var(--chalk-2);font-size:14px}
+.hide{display:none!important}
+.empty{color:var(--chalk-2);padding:30px 0}
+
+/* ---------- inspector: the card taken off the board, in full colour ---------- */
+dialog{border:2px solid var(--chalk-2);border-radius:6px;background:var(--board-2);color:var(--chalk);padding:0;max-width:min(980px,96vw);width:100%;box-shadow:var(--pin-shadow)}
+dialog::backdrop{background:rgba(10,8,12,.82)}
+.insp-head{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1.5px dashed var(--chalk-3)}
+.insp-head h3{font:700 30px/1 var(--font);margin:0}
+.insp-head .meta{color:var(--chalk-2);font-size:15px}
+.insp-head button{margin-left:auto}
+.insp-view{position:relative;background:var(--board-3);display:grid;place-items:center;padding:10px}
+.insp-view canvas{max-width:100%;max-height:62vh;height:auto;width:auto;display:block}
+.insp-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 18px 16px}
+.insp-ctl input[type=range]{flex:1 1 220px;accent-color:var(--om)}
+.frame-no{font-variant-numeric:tabular-nums;color:var(--chalk-2);font-size:15px;min-width:90px;text-align:right}
+.iconbtn{display:inline-grid;place-items:center;min-width:42px;min-height:42px;border-radius:8px;background:var(--board-2);border:1.5px dashed var(--chalk-2);cursor:pointer}
+.iconbtn:hover{border-color:var(--flame)}.iconbtn svg{width:18px;height:18px;stroke:var(--chalk);fill:none;stroke-width:2}
+.hint{color:var(--chalk-2);font-size:14px;padding:0 18px 14px}
+
+@media(max-width:760px){.stage-inner{grid-template-columns:1fr 1fr}.who{grid-column:1/-1;order:-1;padding-bottom:6px;max-width:none}.pose.front{grid-column:1}.pose.side{grid-column:2}.count{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.card,.card:nth-child(n){transform:none}}
+</style>
+</head>
+<body class="kind-character">
+<nav class="top" aria-label="Site"><a class="home" href="/"><span aria-hidden="true">ॐ</span> Nimrita Games</a>
+  <span class="links"><a class="all" href="/metroidvania/characters/">Characters</a><a class="all" href="/metroidvania/effects/">Effects</a></span></nav>
+<section class="stage" aria-label="Armoured Soldier">
+  <div class="stage-inner">
+    <figure class="pose front"><img src="hero_front.webp" alt="Armoured Soldier, winding up a heavy attack"><figcaption>Heavy attack, wind-up</figcaption></figure>
+    <div class="who">
+      <h1>Armoured Soldier</h1>
+      <p>The first enemy: slow and heavy, a falchion in one hand and the other hand free to grab. Click any card to inspect it frame by frame.</p>
+      <div class="stat" id="stats"></div>
+    </div>
+    <figure class="pose side"><canvas id="heroSide" role="img" aria-label="Armoured Soldier, side view, idle"></canvas><figcaption>Side, idle</figcaption></figure>
+  </div>
+  <div class="stage-floor"></div>
+</section>
+
+<header class="bar">
+  <div class="bar-row">
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="q" placeholder="Search animations and effects" aria-label="Search animations and effects"></label>
+    <label class="ctl">Speed <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    <button class="ctl" id="pause" aria-pressed="false">Pause all</button>
+    <label class="ctl" id="fxWrap"><input type="checkbox" id="fx" checked> Show effects</label>
+    <button class="ctl" id="toggleAll">Collapse all</button>
+    <span class="count" id="count"></span>
+  </div>
+  <nav class="sections" id="nav" aria-label="Sections"></nav>
+</header>
+
+<main id="main"></main>
+
+<dialog id="insp" aria-labelledby="inspTitle">
+  <div class="insp-head"><h3 id="inspTitle"></h3><span class="meta" id="inspMeta"></span>
+    <button class="iconbtn" id="inspClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="insp-view"><canvas id="inspCv"></canvas></div>
+  <div class="insp-ctl">
+    <button class="iconbtn" id="inspPrev" aria-label="Previous frame"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="iconbtn" id="inspPlay" aria-label="Pause"><svg viewBox="0 0 24 24" id="inspPlayIcon"><path d="M9 6v12M15 6v12"/></svg></button>
+    <button class="iconbtn" id="inspNext" aria-label="Next frame"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <input type="range" id="inspScrub" min="0" value="0" aria-label="Frame">
+    <span class="frame-no" id="inspFrame"></span>
+    <label class="ctl">Speed <select id="inspSpeed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label>
+    <label class="ctl" id="inspFxWrap"><input type="checkbox" id="inspFx" checked> Effects</label>
+  </div>
+  <p class="hint">Keys: space play or pause, ← → step one frame, Esc close.</p>
+</dialog>
+
+<script>
+{
+const DATA = [{"group": "Idle & walk", "part": "Movement", "tag": "idle", "frames": 16, "ms": 100, "loop": true, "w": 363, "h": 330, "fx": false, "fw": 1210, "fh": 1100, "full": "full/idle_sheet.webp", "fullfx": null}, {"group": "Idle & walk", "part": "Movement", "tag": "walk", "frames": 16, "ms": 80, "loop": true, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/walk_sheet.webp", "fullfx": "full/overlay_walk_sheet.webp"}, {"group": "Idle & walk", "part": "Movement", "tag": "notice", "frames": 15, "ms": 60, "loop": false, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/notice_sheet.webp", "fullfx": "full/overlay_notice_sheet.webp"}, {"group": "Idle & walk", "part": "Movement", "tag": "idle_combat", "frames": 16, "ms": 100, "loop": true, "w": 363, "h": 330, "fx": false, "fw": 1210, "fh": 1100, "full": "full/idle_combat_sheet.webp", "fullfx": null}, {"group": "Idle & walk", "part": "Movement", "tag": "walk_combat", "frames": 16, "ms": 80, "loop": true, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/walk_combat_sheet.webp", "fullfx": "full/overlay_walk_combat_sheet.webp"}, {"group": "Idle & walk", "part": "Movement", "tag": "sheathe", "frames": 15, "ms": 60, "loop": false, "w": 363, "h": 330, "fx": false, "fw": 1210, "fh": 1100, "full": "full/sheathe_sheet.webp", "fullfx": null}, {"group": "Attacks", "part": "Attacks", "tag": "attack_light", "frames": 16, "ms": 50, "loop": false, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/attack_light_sheet.webp", "fullfx": "full/overlay_attack_light_sheet.webp"}, {"group": "Attacks", "part": "Attacks", "tag": "attack_heavy", "frames": 26, "ms": 60, "loop": false, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/attack_heavy_sheet.webp", "fullfx": "full/overlay_attack_heavy_sheet.webp"}, {"group": "Attacks", "part": "Attacks", "tag": "grab", "frames": 19, "ms": 60, "loop": false, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/grab_sheet.webp", "fullfx": "full/overlay_grab_sheet.webp"}, {"group": "Attacks", "part": "Attacks", "tag": "grab_hold", "frames": 12, "ms": 80, "loop": true, "w": 363, "h": 330, "fx": false, "fw": 1210, "fh": 1100, "full": "full/grab_hold_sheet.webp", "fullfx": null}, {"group": "Attacks", "part": "Attacks", "tag": "grab_throw", "frames": 15, "ms": 60, "loop": false, "w": 363, "h": 330, "fx": false, "fw": 1210, "fh": 1100, "full": "full/grab_throw_sheet.webp", "fullfx": null}, {"group": "Attacks", "part": "Attacks", "tag": "execute_player", "frames": 31, "ms": 60, "loop": false, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/execute_player_sheet.png", "fullfx": "full/overlay_execute_player_sheet.png"}, {"group": "Defence", "part": "Getting hit", "tag": "block", "frames": 12, "ms": 50, "loop": false, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/block_sheet.webp", "fullfx": "full/overlay_block_sheet.webp"}, {"group": "Hurt, stun & death", "part": "Getting hit", "tag": "hurt", "frames": 9, "ms": 50, "loop": false, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/hurt_sheet.webp", "fullfx": "full/overlay_hurt_sheet.webp"}, {"group": "Hurt, stun & death", "part": "Getting hit", "tag": "stagger", "frames": 15, "ms": 50, "loop": false, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/stagger_sheet.webp", "fullfx": "full/overlay_stagger_sheet.webp"}, {"group": "Hurt, stun & death", "part": "Getting hit", "tag": "stunned", "frames": 16, "ms": 80, "loop": true, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/stunned_sheet.webp", "fullfx": "full/overlay_stunned_sheet.webp"}, {"group": "Hurt, stun & death", "part": "Getting hit", "tag": "executed", "frames": 22, "ms": 50, "loop": false, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/executed_sheet.webp", "fullfx": "full/overlay_executed_sheet.webp"}, {"group": "Hurt, stun & death", "part": "Getting hit", "tag": "death", "frames": 24, "ms": 60, "loop": false, "w": 363, "h": 330, "fx": true, "fw": 1210, "fh": 1100, "full": "full/death_sheet.webp", "fullfx": "full/overlay_death_sheet.webp"}];
+const HERO = {"frames": 16, "w": 116, "h": 300, "ms": 100};
+const PART_NOTE = {"Movement": "Patrolling with the sword sheathed, spotting the player and drawing, closing in, sheathing again", "Attacks": "Every move that can hurt the player, with its tell", "Getting hit": "Reactions to the player's hits, deflects and executes"};
+const main = document.getElementById('main'), nav = document.getElementById('nav');
+const cards = [], sections = [];
+let speed = 1, paused = false, showFx = true;
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
+// ---- build sections and cards
+let lastPart = null;
+for (const g of [...new Set(DATA.map(d => d.group))]) {
+  const items = DATA.filter(x => x.group === g);
+  const part = items[0].part, done = items.filter(d => !d.missing).length;
+  if (part !== lastPart) {
+    lastPart = part;
+    const h = document.createElement('div'); h.className = 'part-head';
+    h.innerHTML = `<h2>${part}</h2><p>${PART_NOTE[part] || ''}</p>`; main.appendChild(h);
+    const np = document.createElement('span'); np.className = 'part'; np.textContent = part; nav.appendChild(np);
+  }
+  const det = document.createElement('details'); det.className = 'sec'; det.open = true; det.id = slug(g);
+  det.innerHTML = `<summary>${chev}${g}<span class="n">${done}${done < items.length ? ' of ' + items.length : ''}</span></summary>`;
+  const grid = document.createElement('div'); grid.className = 'grid'; det.appendChild(grid); main.appendChild(det);
+  const a = document.createElement('a'); a.href = '#' + det.id; a.innerHTML = `${g}<span>${done}</span>`;
+  a.addEventListener('click', e => { e.preventDefault(); det.open = true; det.scrollIntoView({block: 'start'}); });
+  nav.appendChild(a);
+  sections.push({det, grid, link: a});
+  for (const d of items) {
+    const c = document.createElement(d.missing ? 'div' : 'button');
+    c.className = 'card' + (d.part === 'Effects' ? ' vfx' : '') + (d.missing ? ' soon' : '');
+    c.dataset.tag = d.tag;
+    if (d.missing) { c.innerHTML = `<div class="view">coming soon</div><div class="name">${d.tag}</div>`; grid.appendChild(c); continue; }
+    c.type = 'button'; c.setAttribute('aria-label', `Inspect ${d.tag}`);
+    const view = document.createElement('div'); view.className = 'view';
+    const cv = document.createElement('canvas'); cv.width = d.w; cv.height = d.h; view.appendChild(cv); c.appendChild(view);
+    const tags = [];
+    if (d.fx) tags.push('<span class="tag fx">effects</span>');
+    if (d.loop && d.part !== 'Effects') tags.push('<span class="tag loop">loop</span>');
+    c.insertAdjacentHTML('beforeend', `<div class="name">${d.tag}</div><div class="meta"><span class="ft">${d.frames} frames, ${d.ms} ms</span>${tags.join('')}</div>`);
+    grid.appendChild(c);
+    const k = {d, c, cv, ctx: cv.getContext('2d'), img: null, fx: null, t: 0, f: -1, src: null, visible: false};
+    cards.push(k); c._card = k;
+    c.addEventListener('click', () => openInspector(d));
+  }
+}
+const anims = DATA.filter(d => d.part !== 'Effects' && !d.missing).length;
+const fxn = DATA.filter(d => d.part === 'Effects').length, soon = DATA.filter(d => d.missing).length;
+const hasFx = DATA.some(d => d.fx);                     // the toggle only matters where anims have effect overlays
+const counts = [[anims, 'animations'], [fxn, 'effects']].filter(([n]) => n > 0);     // only what this page has
+document.getElementById('stats').innerHTML = counts.map(([n, w]) => `<div><b>${n}</b><span>${w}</span></div>`).join('');
+document.getElementById('count').innerHTML = counts.map(([n, w]) => `<b>${n}</b> ${w}`).join(', ') + (soon ? `, ${soon} coming soon` : '');
+if (!hasFx) document.getElementById('fxWrap').style.display = 'none';   // .ctl sets display, so [hidden] would not hide it
+{ const q = document.getElementById('q'), what = 'Search ' + counts.map(([, w]) => w).join(' and ');
+  q.placeholder = what; q.setAttribute('aria-label', what); }
+
+// ---- play only what is on screen
+function load(k) {
+  if (!k.img) { k.img = new Image(); k.img.src = 'sheets/' + (k.d.sheet || k.d.tag) + '.webp'; }
+  if (showFx && k.d.fx && !k.fx) { k.fx = new Image(); k.fx.src = 'sheets/' + k.d.tag + '_fx.webp'; }
+}
+function unload(k) { k.img = null; k.fx = null; k.f = -1; k.src = null; }
+const io = new IntersectionObserver(es => { for (const e of es) { const k = e.target._card; k.visible = e.isIntersecting; if (k.visible) load(k); else unload(k); } }, {rootMargin: '300px 0px'});
+for (const k of cards) io.observe(k.c);
+
+// highlight the section in view
+const secIo = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) for (const s of sections) {
+  const on = s.det === e.target; s.link.classList.toggle('on', on);
+  if (on) nav.scrollTo({left: s.link.offsetLeft - nav.clientWidth / 2 + s.link.offsetWidth / 2, behavior: 'smooth'});   // keep the current chip in view
+} }, {rootMargin: '-40% 0px -55% 0px'});
+for (const s of sections) secIo.observe(s.det);
+
+// ---- hero
+const heroCv = document.getElementById('heroSide'); let hero = null;
+if (HERO) { const img = new Image(); img.onload = () => { hero = {h: HERO, img, t: 0, f: -1}; heroCv.width = HERO.w; heroCv.height = HERO.h; }; img.src = 'hero_side.webp'; }
+
+// ---- main loop
+let last = performance.now();
+function tick(now) {
+  const dt = (now - last) * speed; last = now;
+  if (hero) { if (!paused) hero.t += dt; const f = Math.floor(hero.t / hero.h.ms) % hero.h.frames;
+    if (f !== hero.f) { hero.f = f; const c = heroCv.getContext('2d'); c.clearRect(0, 0, hero.h.w, hero.h.h); c.drawImage(hero.img, f * hero.h.w, 0, hero.h.w, hero.h.h, 0, 0, hero.h.w, hero.h.h); } }
+  for (const k of cards) {
+    if (!k.visible || !k.img || !k.img.complete) continue;
+    if (!paused) k.t += dt;
+    const total = k.d.frames * k.d.ms; let t = k.t;
+    t = k.d.loop ? t % total : t % (total + 600);
+    const f = Math.min(k.d.frames - 1, Math.floor(t / k.d.ms));
+    const src = (showFx && k.fx && k.fx.complete) ? k.fx : k.img;
+    if (f !== k.f || src !== k.src) { k.f = f; k.src = src; k.ctx.clearRect(0, 0, k.d.w, k.d.h); k.ctx.drawImage(src, f * k.d.w, 0, k.d.w, k.d.h, 0, 0, k.d.w, k.d.h); }
+  }
+  tickInspector(now);
+  requestAnimationFrame(tick);
+}
+
+// ---- toolbar
+document.getElementById('q').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  for (const s of sections) {
+    let shown = 0;
+    for (const c of s.grid.children) { const hit = !q || c.dataset.tag.includes(q); c.classList.toggle('hide', !hit); if (hit) shown++; }
+    s.det.classList.toggle('hide', !!q && !shown); if (q && shown) s.det.open = true;
+  }
+});
+document.getElementById('speed').onchange = e => speed = +e.target.value;
+const pb = document.getElementById('pause');
+pb.onclick = () => { paused = !paused; pb.textContent = paused ? 'Play all' : 'Pause all'; pb.setAttribute('aria-pressed', paused); };
+document.getElementById('fx').onchange = e => { showFx = e.target.checked; for (const k of cards) { if (!showFx) k.fx = null; else if (k.visible) load(k); } };
+const ta = document.getElementById('toggleAll');
+ta.onclick = () => { const open = ta.textContent === 'Expand all'; for (const s of sections) s.det.open = open; ta.textContent = open ? 'Collapse all' : 'Expand all'; };
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { paused = true; pb.textContent = 'Play all'; pb.setAttribute('aria-pressed', 'true'); }
+
+// ---- inspector: full quality, frame by frame
+const dlg = document.getElementById('insp'), icv = document.getElementById('inspCv'), ictx = icv.getContext('2d');
+const scrub = document.getElementById('inspScrub'), fno = document.getElementById('inspFrame');
+const playBtn = document.getElementById('inspPlay'), playIcon = document.getElementById('inspPlayIcon');
+const iSpeed = document.getElementById('inspSpeed'), iFx = document.getElementById('inspFx'), iFxWrap = document.getElementById('inspFxWrap');
+let ins = null;
+function openInspector(d) {
+  ins = {d, img: new Image(), fx: null, f: 0, t: 0, playing: true};
+  ins.img.src = d.full;
+  ins.img.onerror = () => { ins.img = new Image(); ins.img.src = 'sheets/' + (d.sheet || d.tag) + '.webp'; ins.small = true; };
+  if (d.fullfx) { ins.fx = new Image(); ins.fx.src = d.fullfx; }
+  iFxWrap.classList.toggle('hide', !d.fullfx);
+  document.getElementById('inspTitle').textContent = d.tag;
+  document.getElementById('inspMeta').textContent = `${d.group}, ${d.frames} frames at ${d.ms} ms${d.loop && d.part !== 'Effects' ? ', loops' : ''}`;
+  icv.width = d.fw; icv.height = d.fh; scrub.max = d.frames - 1; setPlaying(true);
+  dlg.showModal(); drawInspector();
+}
+function setPlaying(p) { if (!ins) return; ins.playing = p; playBtn.setAttribute('aria-label', p ? 'Pause' : 'Play');
+  playIcon.innerHTML = p ? '<path d="M9 6v12M15 6v12"/>' : '<path d="M8 5l11 7-11 7z"/>'; }
+function drawInspector() {
+  if (!ins) return;
+  const useFx = iFx.checked && ins.fx && ins.fx.complete && ins.fx.naturalWidth;
+  const src = useFx ? ins.fx : ins.img; if (!src.complete || !src.naturalWidth) return;
+  const w = src.naturalWidth / ins.d.frames, h = src.naturalHeight;
+  ictx.clearRect(0, 0, icv.width, icv.height); ictx.drawImage(src, ins.f * w, 0, w, h, 0, 0, icv.width, icv.height);
+  scrub.value = ins.f; fno.textContent = `frame ${ins.f + 1} / ${ins.d.frames}`;
+}
+function tickInspector(now) {
+  if (!ins || !dlg.open) return;
+  if (ins.playing) { ins.t += (now - (ins.last || now)) * +iSpeed.value; const f = Math.floor(ins.t / ins.d.ms) % ins.d.frames; if (f !== ins.f) { ins.f = f; } }
+  ins.last = now; drawInspector();
+}
+function step(n) { if (!ins) return; setPlaying(false); ins.f = (ins.f + n + ins.d.frames) % ins.d.frames; ins.t = ins.f * ins.d.ms; drawInspector(); }
+document.getElementById('inspPrev').onclick = () => step(-1);
+document.getElementById('inspNext').onclick = () => step(1);
+playBtn.onclick = () => setPlaying(!ins.playing);
+scrub.oninput = () => { setPlaying(false); ins.f = +scrub.value; ins.t = ins.f * ins.d.ms; drawInspector(); };
+iFx.onchange = drawInspector;
+document.getElementById('inspClose').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => { ins = null; });
+dlg.addEventListener('keydown', e => {
+  if (e.key === ' ' && e.target.tagName !== 'SELECT') { e.preventDefault(); setPlaying(!ins.playing); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+});
+
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
